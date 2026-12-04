@@ -14,7 +14,7 @@ Aplikasi web untuk mengelola penyewaan kamar kos. Tugas besar mata kuliah **CAK3
 | Penyewa | id, nama, email, no_hp, pekerjaan |
 | Pemesanan | id, kamar_id, penyewa_id, tanggal_mulai, durasi_bulan, total_harga, status (menunggu/dikonfirmasi/dibatalkan) |
 
-## Menjalankan secara lokal
+## Panduan Anggota Kelompok Untuk Menjalankan secara lokal
 
 ```bash
 # Back-end (port 3000)
