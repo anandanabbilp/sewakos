@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kamar · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="page-head">
+      <div><h1 id="title">Kamar</h1><p id="subtitle"></p></div>
+      <button class="btn btn-primary" id="addBtn" style="display:none">Tambah Kamar</button>
+    </div>
+    <div class="card search-bar">
+      <div class="search"><span id="is"></span><input class="input" id="q" placeholder="Cari nomor kamar atau fasilitas..."></div>
+      <select class="input" id="fTipe"><option value="">Semua tipe</option><option>Standar</option><option>AC</option><option>VIP</option></select>
+      <select class="input" id="fHarga"><option value="">Semua harga</option><option value="1200000">≤ Rp 1.200.000</option><option value="2000000">≤ Rp 2.000.000</option></select>
+      <select class="input" id="fStatus"><option value="">Semua status</option><option value="tersedia">Tersedia</option><option value="terisi">Terisi</option></select>
+    </div>
+    <div class="room-grid" id="grid"></div>
+  </main>
+</div>
+
+<!-- Modal: form pemesanan (penyewa) -->
+<div class="modal-bg" id="mPesan"><form class="card modal" id="formPesan">
+  <h2 id="pesanTitle">Pesan Kamar</h2><p class="sub" id="pesanSub"></p>
+  <div class="row">
+    <div class="field"><label for="tgl">Tanggal mulai</label><input class="input" type="date" id="tgl" required></div>
+    <div class="field"><label for="durasi">Durasi (bulan)</label><input class="input" type="number" id="durasi" min="1" max="24" value="6" required></div>
+  </div>
+  <div class="total"><span>Total harga</span><b id="total">Rp 0</b></div>
+  <div class="foot"><button type="button" class="btn btn-secondary" data-close>Batal</button><button class="btn btn-primary">Kirim Pemesanan</button></div>
+</form></div>
+
+<!-- Modal: tambah/ubah kamar (pemilik) -->
+<div class="modal-bg" id="mKamar"><form class="card modal" id="formKamar">
+  <h2 id="kamarTitle">Tambah Kamar</h2><p class="sub">Lengkapi data kamar</p>
+  <div class="row">
+    <div class="field"><label for="kNomor">Nomor</label><input class="input" id="kNomor" placeholder="A05" required></div>
+    <div class="field"><label for="kTipe">Tipe</label><select class="input" id="kTipe"><option>Standar</option><option>AC</option><option>VIP</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="kHarga">Harga / bulan</label><input class="input" type="number" id="kHarga" min="0" step="50000" required></div>
+    <div class="field"><label for="kStatus">Status</label><select class="input" id="kStatus"><option value="tersedia">Tersedia</option><option value="terisi">Terisi</option></select></div>
+  </div>
+  <div class="field"><label for="kFas">Fasilitas</label><input class="input" id="kFas" placeholder="Kasur, Lemari, WiFi"></div>
+  <div class="foot"><button type="button" class="btn btn-secondary" data-close>Batal</button><button class="btn btn-primary">Simpan</button></div>
+</form></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const me = renderLayout('kamar.html');
+  const owner = me?.role === 'pemilik';
+  let rooms = [], selected = null, editId = null;
+  document.getElementById('is').innerHTML = ICON.search;
+  title.textContent = owner ? 'Kelola Kamar' : 'Kamar Tersedia';
+  subtitle.textContent = owner ? 'Tambah, ubah, dan hapus data kamar' : 'Pilih kamar yang cocok lalu pesan secara daring';
+  if (owner) { addBtn.style.display = ''; addBtn.innerHTML = ICON.plus + 'Tambah Kamar'; } else fStatus.value = 'tersedia';
+
+  async function load() {
+    const qs = new URLSearchParams();
+    if (fTipe.value) qs.set('tipe', fTipe.value);
+    if (fHarga.value) qs.set('harga_max', fHarga.value);
+    if (fStatus.value) qs.set('status', fStatus.value);
+    rooms = await api('/kamar?' + qs);
+    render();
+  }
+  function render() {
+    const q = document.getElementById('q').value.toLowerCase();
+    const list = rooms.filter((k) => !q || (k.nomor + ' ' + k.fasilitas).toLowerCase().includes(q));
+    grid.innerHTML = list.map((k) => `<div class="card room">
+      <div class="room-img" style="background:${roomColor(k.tipe)}">${ICON.bed}${badge(k.status)}</div>
+      <div class="room-body">
+        <h3>Kamar ${esc(k.nomor)} · ${esc(k.tipe)}</h3>
+        <div class="price">${rupiah(k.harga_per_bulan)} <small>/ bulan</small></div>
+        <div class="fac">${esc(k.fasilitas)}</div>
+        <div class="room-actions">${owner
+          ? `<button class="btn btn-secondary btn-sm" onclick="editKamar(${k.id})">Ubah</button><button class="btn btn-danger btn-sm" onclick="hapusKamar(${k.id})">Hapus</button>`
+          : k.status === 'tersedia' ? `<button class="btn btn-primary btn-sm" onclick="pesan(${k.id})">Pesan</button>` : `<button class="btn btn-sm" disabled>Tidak tersedia</button>`}
+        </div>
+      </div></div>`).join('') || '<div class="empty card" style="grid-column:1/-1">Tidak ada kamar yang cocok dengan filter</div>';
+  }
+  [fTipe, fHarga, fStatus].forEach((el) => (el.onchange = () => load().catch((e) => toast(e.message, true))));
+  document.getElementById('q').oninput = render;
+
+  // ---- Pemesanan (penyewa) ----
+  const updTotal = () => (total.textContent = rupiah((selected?.harga_per_bulan || 0) * (Number(durasi.value) || 0)));
+  function pesan(id) {
+    selected = rooms.find((k) => k.id === id);
+    pesanTitle.textContent = `Pesan Kamar ${selected.nomor}`;
+    pesanSub.textContent = `${selected.tipe} · ${rupiah(selected.harga_per_bulan)} / bulan`;
+    tgl.value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    updTotal(); Modal.open('mPesan');
+  }
+  durasi.oninput = updTotal;
+  formPesan.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/pemesanan', { method: 'POST', body: { kamar_id: selected.id, tanggal_mulai: tgl.value, durasi_bulan: durasi.value } });
+      Modal.close('mPesan'); toast('Pemesanan terkirim, menunggu konfirmasi pemilik'); load();
+    } catch (ex) { toast(ex.message, true); }
+  };
+
+  // ---- CRUD kamar (pemilik) ----
+  function openKamar(k) {
+    editId = k?.id || null;
+    kamarTitle.textContent = k ? `Ubah Kamar ${k.nomor}` : 'Tambah Kamar';
+    kNomor.value = k?.nomor || ''; kTipe.value = k?.tipe || 'Standar'; kHarga.value = k?.harga_per_bulan || '';
+    kStatus.value = k?.status || 'tersedia'; kFas.value = k?.fasilitas || '';
+    Modal.open('mKamar');
+  }
+  const editKamar = (id) => openKamar(rooms.find((k) => k.id === id));
+  addBtn.onclick = () => openKamar(null);
+  formKamar.onsubmit = async (e) => {
+    e.preventDefault();
+    const body = { nomor: kNomor.value, tipe: kTipe.value, harga_per_bulan: kHarga.value, status: kStatus.value, fasilitas: kFas.value };
+    try {
+      await api(editId ? `/kamar/${editId}` : '/kamar', { method: editId ? 'PUT' : 'POST', body });
+      Modal.close('mKamar'); toast(editId ? 'Kamar diperbarui' : 'Kamar ditambahkan'); load();
+    } catch (ex) { toast(ex.message, true); }
+  };
+  async function hapusKamar(id) {
+    if (!confirm('Hapus kamar ini?')) return;
+    try { await api(`/kamar/${id}`, { method: 'DELETE' }); toast('Kamar dihapus'); load(); } catch (ex) { toast(ex.message, true); }
+  }
+
+  load().then(() => { if (owner && location.search.includes('tambah')) openKamar(null); }).catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

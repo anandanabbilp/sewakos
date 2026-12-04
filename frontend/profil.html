@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="page-head"><div><h1>Profil</h1><p>Perbarui data diri kamu</p></div></div>
+    <form class="card card-pad" id="form" style="max-width:520px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div class="avatar" id="av" style="width:56px;height:56px;font-size:20px"></div>
+        <div><h2 id="nm"></h2><span class="muted" id="em"></span></div>
+      </div>
+      <div class="field"><label for="pNama">Nama</label><input class="input" id="pNama" required></div>
+      <div class="field"><label for="pEmail">Email</label><input class="input" type="email" id="pEmail" required></div>
+      <div class="row">
+        <div class="field"><label for="pHp">No. HP</label><input class="input" id="pHp"></div>
+        <div class="field"><label for="pKerja">Pekerjaan</label><input class="input" id="pKerja"></div>
+      </div>
+      <button class="btn btn-primary">Simpan Perubahan</button>
+    </form>
+  </main>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const me = renderLayout('profil.html');
+  if (me && me.role === 'pemilik') location.href = 'dashboard.html';
+  const show = (p) => { av.textContent = initials(p.nama); nm.textContent = p.nama; em.textContent = p.email; pNama.value = p.nama; pEmail.value = p.email; pHp.value = p.no_hp; pKerja.value = p.pekerjaan; };
+  api(`/penyewa/${me.penyewa_id}`).then(show).catch((e) => toast(e.message, true));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const p = await api(`/penyewa/${me.penyewa_id}`, { method: 'PUT', body: { nama: pNama.value, email: pEmail.value, no_hp: pHp.value, pekerjaan: pKerja.value } });
+      show(p); toast('Profil diperbarui');
+    } catch (ex) { toast(ex.message, true); }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="page-head">
+      <div><h1>Dashboard</h1><p>Ringkasan hunian dan pendapatan kos</p></div>
+      <a class="btn btn-primary" href="kamar.html?tambah=1"><span id="ip"></span>Tambah Kamar</a>
+    </div>
+    <div class="stats-grid" id="stats"></div>
+    <div class="occ">
+      <div class="card card-pad">
+        <h3>Tingkat hunian</h3>
+        <div class="bar" id="bar"></div>
+        <div class="legend"><span><i style="background:var(--primary)"></i>Terisi</span><span><i style="background:var(--success)"></i>Tersedia</span><span id="pct"></span></div>
+      </div>
+      <div class="card card-pad"><h3>Kamar per tipe</h3><div class="type-list" id="types"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Pemesanan terbaru</h3><a href="pemesanan.html">Lihat semua</a></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Penyewa</th><th>Kamar</th><th>Mulai</th><th>Total</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+  </main>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const me = renderLayout('dashboard.html');
+  if (me && me.role !== 'pemilik') location.href = 'kamar.html';
+  document.getElementById('ip').innerHTML = ICON.plus;
+
+  async function load() {
+    const [d, kamar] = await Promise.all([api('/dashboard'), api('/kamar')]);
+    const stat = (label, value, color) => `<div class="card stat"><div class="label"><span class="dot" style="background:${color}"></span>${label}</div><div class="value">${value}</div></div>`;
+    stats.innerHTML = stat('Kamar tersedia', d.kamar_tersedia, 'var(--success)') + stat('Kamar terisi', d.kamar_terisi, 'var(--primary)')
+      + stat('Penyewa aktif', d.penyewa_aktif, 'var(--secondary)') + stat('Pendapatan', rupiahShort(d.total_pendapatan), '#8B5CF6');
+    const pct = Math.round((d.kamar_terisi / d.total_kamar) * 100) || 0;
+    bar.innerHTML = `<span style="width:${pct}%;background:var(--primary)"></span><span style="width:${100 - pct}%;background:var(--success)"></span>`;
+    document.getElementById('pct').innerHTML = `<b style="color:var(--text)">${pct}%</b> terisi dari ${d.total_kamar} kamar`;
+    const byType = {};
+    kamar.forEach((k) => { byType[k.tipe] = byType[k.tipe] || { n: 0, t: 0 }; byType[k.tipe].n++; if (k.status === 'tersedia') byType[k.tipe].t++; });
+    types.innerHTML = Object.entries(byType).map(([t, v]) => `<div><span>${esc(t)}</span><span class="muted">${v.t} tersedia / ${v.n} kamar</span></div>`).join('');
+    rows.innerHTML = d.pemesanan_terbaru.map((p) => `<tr>
+      <td><b>${esc(p.penyewa?.nama || '-')}</b></td><td>${esc(p.kamar?.nomor || '-')} · ${esc(p.kamar?.tipe || '')}</td>
+      <td>${tanggal(p.tanggal_mulai)}</td><td>${rupiah(p.total_harga)}</td><td>${badge(p.status)}</td>
+      <td><div class="actions">${p.status === 'menunggu'
+        ? `<button class="btn btn-success btn-sm" onclick="setStatus(${p.id},'dikonfirmasi')">Setujui</button><button class="btn btn-danger btn-sm" onclick="setStatus(${p.id},'dibatalkan')">Tolak</button>`
+        : `<a class="btn btn-secondary btn-sm" href="pemesanan.html">Detail</a>`}</div></td></tr>`).join('')
+      || '<tr><td colspan="6" class="empty">Belum ada pemesanan</td></tr>';
+  }
+  async function setStatus(id, status) {
+    try { await api(`/pemesanan/${id}`, { method: 'PUT', body: { status } }); toast(`Pemesanan ${status}`); load(); }
+    catch (e) { toast(e.message, true); }
+  }
+  load().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

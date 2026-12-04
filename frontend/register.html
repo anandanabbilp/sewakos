@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div id="logo"></div>
+    <div>
+      <h1>Cari kamar kos,<br>pesan dalam hitungan menit.</h1>
+      <p>Daftar sebagai penyewa untuk melihat kamar yang tersedia, memesan secara daring, dan memantau status pemesananmu.</p>
+    </div>
+    <div class="stats"><div><b>1</b>Akun</div><div><b>Semua</b>Kamar tersedia</div><div><b>Riwayat</b>Pemesanan</div></div>
+  </section>
+  <section class="auth-form">
+    <form class="auth-card" id="form">
+      <h2>Buat akun</h2>
+      <p class="sub">Daftar sebagai penyewa</p>
+      <div class="alert" id="err"></div>
+      <div class="field"><label for="nama">Nama lengkap</label><input class="input" id="nama" placeholder="Nama sesuai KTP" required></div>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" placeholder="nama@email.com" required></div>
+      <div class="row">
+        <div class="field"><label for="no_hp">No. HP</label><input class="input" id="no_hp" placeholder="08xxxxxxxxxx"></div>
+        <div class="field"><label for="pekerjaan">Pekerjaan</label><select class="input" id="pekerjaan"><option>Mahasiswa</option><option>Karyawan</option><option>Lainnya</option></select></div>
+      </div>
+      <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" minlength="6" placeholder="Minimal 6 karakter" required></div>
+      <div class="field"><label for="password2">Konfirmasi password</label><input class="input" id="password2" type="password" placeholder="Ulangi password" required></div>
+      <button class="btn btn-primary btn-block" type="submit">Daftar</button>
+      <p class="foot">Sudah punya akun? <a href="login.html">Masuk</a></p>
+    </form>
+  </section>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = LOGO;
+  document.getElementById('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    try {
+      if (password.value !== password2.value) throw new Error('Konfirmasi password tidak sama');
+      await api('/auth/register', { method: 'POST', body: { nama: nama.value, email: email.value, no_hp: no_hp.value, pekerjaan: pekerjaan.value, password: password.value } });
+      const { token, user } = await api('/auth/login', { method: 'POST', body: { email: email.value, password: password.value } });
+      Auth.save(token, user);
+      location.href = 'kamar.html';
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+  };
+</script>
+</body>
+</html>

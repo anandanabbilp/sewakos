@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8"><title>SewaKos</title></head>
+<body>
+<script>
+  const u = JSON.parse(localStorage.getItem('sk_user') || 'null');
+  location.replace(!u ? 'login.html' : u.role === 'pemilik' ? 'dashboard.html' : 'kamar.html');
+</script>
+</body>
+</html>

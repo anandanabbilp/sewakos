@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pemesanan · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="page-head">
+      <div><h1 id="title">Pemesanan</h1><p id="subtitle"></p></div>
+      <select class="input" id="fStatus" style="width:200px"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="dikonfirmasi">Dikonfirmasi</option><option value="dibatalkan">Dibatalkan</option></select>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>#</th><th id="thPenyewa">Penyewa</th><th>Kamar</th><th>Mulai</th><th>Durasi</th><th>Total</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div></div>
+  </main>
+</div>
+
+<div class="modal-bg" id="mEdit"><form class="card modal" id="formEdit">
+  <h2>Ubah Pemesanan</h2><p class="sub" id="editSub"></p>
+  <div class="row">
+    <div class="field"><label for="eTgl">Tanggal mulai</label><input class="input" type="date" id="eTgl" required></div>
+    <div class="field"><label for="eDurasi">Durasi (bulan)</label><input class="input" type="number" id="eDurasi" min="1" required></div>
+  </div>
+  <div class="foot"><button type="button" class="btn btn-secondary" data-close>Batal</button><button class="btn btn-primary">Simpan</button></div>
+</form></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const me = renderLayout('pemesanan.html');
+  const owner = me?.role === 'pemilik';
+  let data = [], editId = null;
+  title.textContent = owner ? 'Pemesanan' : 'Pemesanan Saya';
+  subtitle.textContent = owner ? 'Konfirmasi, ubah, atau hapus pemesanan penyewa' : 'Riwayat pemesanan kamar beserta statusnya';
+  if (!owner) thPenyewa.style.display = 'none';
+
+  async function load() {
+    data = await api('/pemesanan' + (fStatus.value ? `?status=${fStatus.value}` : ''));
+    rows.innerHTML = data.map((p) => {
+      let act = '';
+      if (owner) {
+        if (p.status === 'menunggu') act += `<button class="btn btn-success btn-sm" onclick="setStatus(${p.id},'dikonfirmasi')">Setujui</button>`;
+        if (p.status !== 'dibatalkan') act += `<button class="btn btn-secondary btn-sm" onclick="edit(${p.id})">Ubah</button><button class="btn btn-secondary btn-sm" onclick="setStatus(${p.id},'dibatalkan')">Batalkan</button>`;
+        act += `<button class="btn btn-danger btn-sm" onclick="hapus(${p.id})">Hapus</button>`;
+      } else if (p.status === 'menunggu') {
+        act = `<button class="btn btn-secondary btn-sm" onclick="edit(${p.id})">Ubah</button><button class="btn btn-danger btn-sm" onclick="setStatus(${p.id},'dibatalkan')">Batalkan</button>`;
+      }
+      return `<tr><td class="muted">${p.id}</td>${owner ? `<td><b>${esc(p.penyewa?.nama || '-')}</b><br><span class="muted">${esc(p.penyewa?.no_hp || '')}</span></td>` : ''}
+        <td><b>${esc(p.kamar?.nomor || '-')}</b> · ${esc(p.kamar?.tipe || '')}<br><span class="muted">${rupiah(p.kamar?.harga_per_bulan)}/bln</span></td>
+        <td>${tanggal(p.tanggal_mulai)}</td><td>${p.durasi_bulan} bln</td><td><b>${rupiah(p.total_harga)}</b></td><td>${badge(p.status)}</td>
+        <td><div class="actions">${act || '<span class="muted">—</span>'}</div></td></tr>`;
+    }).join('') || `<tr><td colspan="8" class="empty">Belum ada pemesanan. ${owner ? '' : '<a href="kamar.html">Cari kamar</a>'}</td></tr>`;
+  }
+  async function setStatus(id, status) {
+    if (status === 'dibatalkan' && !confirm('Batalkan pemesanan ini?')) return;
+    try { await api(`/pemesanan/${id}`, { method: 'PUT', body: { status } }); toast(`Pemesanan ${status}`); load(); } catch (e) { toast(e.message, true); }
+  }
+  function edit(id) {
+    const p = data.find((x) => x.id === id); editId = id;
+    editSub.textContent = `Kamar ${p.kamar?.nomor} · ${rupiah(p.kamar?.harga_per_bulan)}/bulan`;
+    eTgl.value = p.tanggal_mulai; eDurasi.value = p.durasi_bulan; Modal.open('mEdit');
+  }
+  formEdit.onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api(`/pemesanan/${editId}`, { method: 'PUT', body: { tanggal_mulai: eTgl.value, durasi_bulan: eDurasi.value } }); Modal.close('mEdit'); toast('Pemesanan diperbarui'); load(); }
+    catch (ex) { toast(ex.message, true); }
+  };
+  async function hapus(id) {
+    if (!confirm('Hapus pemesanan ini?')) return;
+    try { await api(`/pemesanan/${id}`, { method: 'DELETE' }); toast('Pemesanan dihapus'); load(); } catch (e) { toast(e.message, true); }
+  }
+  fStatus.onchange = () => load().catch((e) => toast(e.message, true));
+  load().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Penyewa · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <div class="page-head">
+      <div><h1>Penyewa</h1><p>Data penyewa yang terdaftar</p></div>
+      <button class="btn btn-primary" id="addBtn">Tambah Penyewa</button>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Nama</th><th>Email</th><th>No. HP</th><th>Pekerjaan</th><th style="text-align:right">Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div></div>
+  </main>
+</div>
+
+<div class="modal-bg" id="mPenyewa"><form class="card modal" id="form">
+  <h2 id="mTitle">Tambah Penyewa</h2><p class="sub">Lengkapi data penyewa</p>
+  <div class="field"><label for="pNama">Nama</label><input class="input" id="pNama" required></div>
+  <div class="field"><label for="pEmail">Email</label><input class="input" type="email" id="pEmail" required></div>
+  <div class="row">
+    <div class="field"><label for="pHp">No. HP</label><input class="input" id="pHp"></div>
+    <div class="field"><label for="pKerja">Pekerjaan</label><input class="input" id="pKerja"></div>
+  </div>
+  <div class="foot"><button type="button" class="btn btn-secondary" data-close>Batal</button><button class="btn btn-primary">Simpan</button></div>
+</form></div>
+
+<div class="modal-bg" id="mRiwayat"><div class="card modal" style="max-width:560px">
+  <h2 id="rTitle">Riwayat</h2><p class="sub">Pemesanan beserta detail kamar</p>
+  <div class="table-wrap"><table><thead><tr><th>Kamar</th><th>Mulai</th><th>Total</th><th>Status</th></tr></thead><tbody id="rRows"></tbody></table></div>
+  <div class="foot" style="margin-top:16px"><button class="btn btn-secondary" data-close>Tutup</button></div>
+</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const me = renderLayout('penyewa.html');
+  if (me && me.role !== 'pemilik') location.href = 'profil.html';
+  let data = [], editId = null;
+  addBtn.innerHTML = ICON.plus + 'Tambah Penyewa';
+
+  async function load() {
+    data = await api('/penyewa');
+    rows.innerHTML = data.map((p) => `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar">${initials(p.nama)}</div><b>${esc(p.nama)}</b></div></td>
+      <td>${esc(p.email)}</td><td>${esc(p.no_hp)}</td><td>${esc(p.pekerjaan)}</td>
+      <td><div class="actions"><button class="btn btn-secondary btn-sm" onclick="riwayat(${p.id})">Riwayat</button>
+      <button class="btn btn-secondary btn-sm" onclick="openForm(${p.id})">Ubah</button><button class="btn btn-danger btn-sm" onclick="hapus(${p.id})">Hapus</button></div></td></tr>`).join('')
+      || '<tr><td colspan="5" class="empty">Belum ada penyewa</td></tr>';
+  }
+  function openForm(id) {
+    const p = data.find((x) => x.id === id); editId = p?.id || null;
+    mTitle.textContent = p ? 'Ubah Penyewa' : 'Tambah Penyewa';
+    pNama.value = p?.nama || ''; pEmail.value = p?.email || ''; pHp.value = p?.no_hp || ''; pKerja.value = p?.pekerjaan || '';
+    Modal.open('mPenyewa');
+  }
+  addBtn.onclick = () => openForm(null);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const body = { nama: pNama.value, email: pEmail.value, no_hp: pHp.value, pekerjaan: pKerja.value };
+    try { await api(editId ? `/penyewa/${editId}` : '/penyewa', { method: editId ? 'PUT' : 'POST', body }); Modal.close('mPenyewa'); toast('Data penyewa disimpan'); load(); }
+    catch (ex) { toast(ex.message, true); }
+  };
+  async function hapus(id) {
+    if (!confirm('Hapus penyewa ini?')) return;
+    try { await api(`/penyewa/${id}`, { method: 'DELETE' }); toast('Penyewa dihapus'); load(); } catch (e) { toast(e.message, true); }
+  }
+  async function riwayat(id) {
+    const p = data.find((x) => x.id === id);
+    const list = await api(`/penyewa/${id}/pemesanan`);
+    rTitle.textContent = `Riwayat ${p.nama}`;
+    rRows.innerHTML = list.map((b) => `<tr><td>${esc(b.kamar?.nomor || '-')} · ${esc(b.kamar?.tipe || '')}</td><td>${tanggal(b.tanggal_mulai)}</td><td>${rupiah(b.total_harga)}</td><td>${badge(b.status)}</td></tr>`).join('')
+      || '<tr><td colspan="4" class="empty">Belum ada pemesanan</td></tr>';
+    Modal.open('mRiwayat');
+  }
+  load().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

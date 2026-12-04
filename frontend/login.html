@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · SewaKos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div id="logo"></div>
+    <div>
+      <h1>Kelola kos lebih rapi,<br>tanpa pemesanan ganda.</h1>
+      <p>Data kamar, penyewa, dan pemesanan dalam satu tempat. Status kamar otomatis diperbarui saat pemesanan dikonfirmasi.</p>
+    </div>
+    <div class="stats"><div><b>3</b>Entitas data</div><div><b>Real-time</b>Status kamar</div><div><b>24/7</b>Pemesanan daring</div></div>
+  </section>
+  <section class="auth-form">
+    <form class="auth-card" id="form">
+      <h2>Masuk</h2>
+      <p class="sub">Selamat datang kembali di SewaKos</p>
+      <div class="alert" id="err"></div>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" placeholder="nama@email.com" required></div>
+      <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" placeholder="••••••••" required></div>
+      <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+      <p class="foot">Belum punya akun? <a href="register.html">Daftar</a></p>
+      <div class="demo"><b>Akun demo</b><br>Pemilik: admin@sewakos.id / admin123<br>Penyewa: budi@mail.com / budi123</div>
+    </form>
+  </section>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = LOGO;
+  document.getElementById('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    try {
+      const { token, user } = await api('/auth/login', { method: 'POST', body: { email: email.value, password: password.value } });
+      Auth.save(token, user);
+      location.href = user.role === 'pemilik' ? 'dashboard.html' : 'kamar.html';
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+  };
+</script>
+</body>
+</html>
