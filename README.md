@@ -46,20 +46,3 @@ Akun demo:
 | GET | `/api/penyewa/:id/pemesanan` | Riwayat pemesanan penyewa + detail kamar |
 | GET/POST/PUT/DELETE | `/api/pemesanan[/:id]` | CRUD pemesanan; `PUT {status}` untuk konfirmasi/batal (status kamar ikut diperbarui) |
 | GET | `/api/dashboard` | Ringkasan hunian & pendapatan (pemilik) |
-
-## Status fitur (dicicil s.d. minggu 13)
-
-- [x] Login, register, logout
-- [x] Cari & filter kamar
-- [x] CRUD kamar, penyewa, pemesanan
-- [x] Buat pemesanan (cek ketersediaan, hitung total, cegah pemesanan ganda)
-- [x] Konfirmasi/batal pemesanan → status kamar otomatis
-- [x] Riwayat pemesanan penyewa
-- [x] Dashboard pemilik
-- [ ] Hash password & token kedaluwarsa
-- [ ] Upload foto kamar
-- [ ] Deploy multi-instance di balik Application Load Balancer
-
-## Deploy ke EC2
-
-`scripts/deploy_ec2.sh` menginstal Node.js, meng-clone repo ini, dan menjalankan back-end (port 3000) serta front-end (port 8080) sebagai service systemd. `scripts/server_info.sh` menampilkan info sistem dan mengecek kedua layanan.
