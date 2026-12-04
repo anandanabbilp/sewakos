@@ -2,9 +2,9 @@
 
 Aplikasi web untuk mengelola penyewaan kamar kos. Tugas besar mata kuliah **CAK3EAB3 Komputasi Awan dan Terdistribusi**, Kelompok 03, IF-48-02, S1 PJJ Informatika Telkom University.
 
-- **Front-end**: HTML, CSS, JavaScript (statis), memanggil back-end lewat **HTTP (fetch → REST API)**
+- **Front-end**: HTML, CSS, JavaScript (static), memanggil back-end lewat **HTTP (fetch → REST API)**
 - **Back-end**: Node.js + Express, REST API JSON
-- **Data**: di-hardcode dalam struktur JSON/dictionary (tanpa database), sesuai ketentuan tugas. Data kembali ke kondisi awal saat server restart.
+- **Data**: di-hardcode dalam struktur JSON/dictionary. Data kembali ke kondisi awal saat server restart.
 
 ## Entitas
 
