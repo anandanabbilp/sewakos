@@ -7,17 +7,17 @@
 @font-face { font-family: 'Poppins'; font-weight: 700; src: url('../fonts/poppins-latin-700-normal.woff2') format('woff2'); font-display: swap; }
 
 :root {
-  --primary: #2563EB;        /* Main color: tombol utama, link, aksen */
-  --primary-dark: #1D4ED8;
-  --primary-light: #DBEAFE;
-  --secondary: #F59E0B;      /* Secondary color: highlight, badge menunggu */
-  --secondary-light: #FEF3C7;
+  --primary: #6F1A07;        /* Main color (maroon): tombol utama, link, aksen */
+  --primary-dark: #561405;
+  --primary-light: #F3E1D9;
+  --secondary: #AF9164;      /* Secondary color (gold): logo, highlight, badge menunggu */
+  --secondary-light: #F1E8D8;
   --success: #16A34A; --success-light: #DCFCE7;
   --danger: #DC2626;  --danger-light: #FEE2E2;
-  --text: #0F172A; --muted: #64748B;
-  --border: #E2E8F0; --bg: #F8FAFC; --surface: #FFFFFF;
+  --text: #2B2118; --muted: #6E6259;   /* Text color */
+  --border: #E4DCCB; --neutral: #B3B6B7; --bg: #F7F3E3; --surface: #FFFFFF;   /* Background & neutral */
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.05);
+  --shadow: 0 1px 2px rgba(43,33,24,.06), 0 4px 12px rgba(43,33,24,.05);
   --font-head: 'Poppins', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
 }
@@ -35,7 +35,7 @@ a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: u
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); } .btn-secondary:hover { background: var(--bg); }
 .btn-danger { background: var(--danger-light); color: var(--danger); } .btn-danger:hover { background: #fecaca; }
 .btn-success { background: var(--success-light); color: var(--success); }
-.btn:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: var(--border); }
+.btn:disabled { background: #EFEDE6; color: var(--neutral); cursor: not-allowed; border-color: var(--border); }
 .btn-sm { padding: 5px 10px; font-size: 13px; } .btn-block { width: 100%; }
 
 /* ---------- Forms ---------- */
@@ -47,7 +47,7 @@ a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: u
 
 /* ---------- Auth pages ---------- */
 .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.auth-hero { background: linear-gradient(135deg, var(--primary) 0%, #1E3A8A 100%); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.auth-hero { background: linear-gradient(135deg, var(--primary) 0%, #3D0E04 100%); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
 .auth-hero h1 { font-size: 34px; line-height: 1.2; margin: 16px 0 12px; font-weight: 700; }
 .auth-hero p { opacity: .85; max-width: 380px; }
 .auth-hero .stats { display: flex; gap: 28px; } .auth-hero .stats b { display: block; font: 700 22px var(--font-head); }
@@ -55,7 +55,7 @@ a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: u
 .auth-card { width: 100%; max-width: 380px; }
 .auth-card h2 { font-size: 24px; margin-bottom: 4px; } .auth-card .sub { color: var(--muted); margin-bottom: 24px; }
 .auth-card .foot { text-align: center; margin-top: 16px; color: var(--muted); }
-.demo { background: var(--secondary-light); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; margin-top: 18px; color: #92400E; }
+.demo { background: var(--secondary-light); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; margin-top: 18px; color: #6B5230; }
 
 /* ---------- Logo ---------- */
 .logo { display: flex; align-items: center; gap: 10px; font: 700 18px var(--font-head); color: inherit; }
@@ -106,12 +106,12 @@ a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: u
 .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
 .badge-tersedia, .badge-dikonfirmasi { background: var(--success-light); color: var(--success); }
 .badge-terisi, .badge-dibatalkan { background: var(--danger-light); color: var(--danger); }
-.badge-menunggu { background: var(--secondary-light); color: #B45309; }
+.badge-menunggu { background: var(--secondary-light); color: #7A5E32; }
 
 /* ---------- Table ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 10px 16px; background: #F8FAFC; border-bottom: 1px solid var(--border); }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 10px 16px; background: #FBF8EE; border-bottom: 1px solid var(--border); }
 td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
 td .actions { display: flex; gap: 6px; justify-content: flex-end; }

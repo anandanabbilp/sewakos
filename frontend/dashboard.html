@@ -41,7 +41,7 @@
     const [d, kamar] = await Promise.all([api('/dashboard'), api('/kamar')]);
     const stat = (label, value, color) => `<div class="card stat"><div class="label"><span class="dot" style="background:${color}"></span>${label}</div><div class="value">${value}</div></div>`;
     stats.innerHTML = stat('Kamar tersedia', d.kamar_tersedia, 'var(--success)') + stat('Kamar terisi', d.kamar_terisi, 'var(--primary)')
-      + stat('Penyewa aktif', d.penyewa_aktif, 'var(--secondary)') + stat('Pendapatan', rupiahShort(d.total_pendapatan), '#8B5CF6');
+      + stat('Penyewa aktif', d.penyewa_aktif, 'var(--secondary)') + stat('Pendapatan', rupiahShort(d.total_pendapatan), 'var(--text)');
     const pct = Math.round((d.kamar_terisi / d.total_kamar) * 100) || 0;
     bar.innerHTML = `<span style="width:${pct}%;background:var(--primary)"></span><span style="width:${100 - pct}%;background:var(--success)"></span>`;
     document.getElementById('pct').innerHTML = `<b style="color:var(--text)">${pct}%</b> terisi dari ${d.total_kamar} kamar`;

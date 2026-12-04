@@ -6,6 +6,12 @@ Aplikasi web untuk mengelola penyewaan kamar kos. Tugas besar mata kuliah **CAK3
 - **Back-end**: Node.js + Express, REST API JSON
 - **Data**: di-hardcode dalam struktur JSON/dictionary. Data kembali ke kondisi awal saat server restart.
 
+## Tampilan
+
+| Login | Cari Kamar (penyewa) | Dashboard (pemilik) |
+|---|---|---|
+| ![Login](docs/01-login.jpg) | ![Cari Kamar](docs/03-cari-kamar.jpg) | ![Dashboard](docs/06-dashboard.jpg) |
+
 ## Entitas
 
 | Entitas | Atribut |

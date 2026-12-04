@@ -79,4 +79,4 @@ document.addEventListener('click', (e) => {
 });
 
 // Warna placeholder foto kamar berdasarkan tipe
-const roomColor = (tipe) => ({ AC: 'linear-gradient(135deg,#60A5FA,#2563EB)', Standar: 'linear-gradient(135deg,#94A3B8,#475569)', VIP: 'linear-gradient(135deg,#FBBF24,#D97706)' }[tipe] || 'linear-gradient(135deg,#A5B4FC,#6366F1)');
+const roomColor = (tipe) => ({ AC: 'linear-gradient(135deg,#9A3A22,#6F1A07)', Standar: 'linear-gradient(135deg,#B3B6B7,#6E6259)', VIP: 'linear-gradient(135deg,#CDB38A,#AF9164)' }[tipe] || 'linear-gradient(135deg,#B3B6B7,#2B2118)');
